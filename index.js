@@ -34,6 +34,7 @@ export function compareName(input, output, mode='nfc') {
   const folded = value => value.normalize('NFD').replace(/\p{M}/gu,'')
   const squeeze = value => value.trim().replace(/\s+/gu,' ')
   const a = input.normalize(), b = output.normalize()
+  const prefix = a.startsWith(b)
   const reason = same ? 'unchanged' : equivalent ? 'normalization' :
     !b ? 'empty' : b.includes('\uFFFD') && !a.includes('\uFFFD') ? 'replacement character' :
     squeeze(a) === squeeze(b) ? 'spacing' :
@@ -41,7 +42,9 @@ export function compareName(input, output, mode='nfc') {
     folded(a) === folded(b) ? 'diacritics or marks' :
     a.replace(/[’‘]/g,"'") === b.replace(/[’‘]/g,"'") ? 'apostrophe style' :
     a.replace(/\p{P}/gu,'') === b.replace(/\p{P}/gu,'') ? 'punctuation' :
-    a.startsWith(b) ? 'shortened' : 'different text'
+    // At a split, the last saved code unit starts a two-unit character in the input.
+    prefix && a.codePointAt(b.length - 1) > 0xFFFF ? 'split surrogate pair' :
+    prefix ? 'shortened' : 'different text'
   const original = codePoints(input), saved = codePoints(output)
   let index = 0
   while (index < original.length && original[index] === saved[index]) index++

@@ -14,6 +14,22 @@ test('a supplementary character occupies one position',()=>{
   assert.deepEqual(codePoints('𠮷'),['U+20BB7'])
   assert.equal(compareName('𠮷安','𠮷').firstDifference.index,1)
 })
+test('a slice through 𠮷 leaves only the first UTF-16 code unit',()=>{
+  const name='𠮷野 咲'
+  assert.deepEqual(compareName(name,name.slice(0,1)),{
+    ok:false,reason:'split surrogate pair',
+    firstDifference:{index:0,expected:'U+20BB7',actual:'U+D842'}
+  })
+})
+test('a slice after 𠮷 keeps the character intact',()=>{
+  const name='𠮷野 咲'
+  const saved=name.slice(0,2)
+  assert.equal(compareName('𠮷',saved).ok,true)
+  assert.deepEqual(compareName(name,saved),{
+    ok:false,reason:'shortened',
+    firstDifference:{index:1,expected:'U+91CE',actual:null}
+  })
+})
 for(const [a,b,reason] of [['Đỗ','Đo','diacritics or marks'],['O’Neal',"O'Neal",'apostrophe style'],
   ['李','','empty'],['An Hà','An','shortened'],['A-B','AB','punctuation'],
   ['A b','A B','letter case'],['A\u00a0B','A B','spacing'],['李','�','replacement character']]){
