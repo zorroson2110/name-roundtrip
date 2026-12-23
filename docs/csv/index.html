@@ -104,6 +104,7 @@ NameRoundtrip</a>
 <section id="report" hidden aria-live="polite">
 <div class="row"><h2 id="summary"></h2><button id="save">Save JSON ↓</button></div>
 <div class="stats" id="stats"></div>
+<p id="no-id-match" class="bad" hidden>No IDs matched. Check the selected columns, leading zeros and spaces.</p>
 <div id="detail">
 <label for="reason">Filter by change<select id="reason"><option value="">All changes</option></select></label>
 <table><thead><tr><th scope="col">Before</th><th scope="col">After</th><th scope="col">What changed</th></tr></thead><tbody id="rows"></tbody></table>
@@ -342,7 +343,7 @@ let report, page = 0
 
 function invalidate() {
   report = null
-  $('report').hidden = $('error').hidden = true
+  $('report').hidden = $('error').hidden = $('no-id-match').hidden = true
   $('rows').replaceChildren()
   $('compare').disabled = panels.some(p => !p.ready)
 }
@@ -469,6 +470,8 @@ function compare() {
     append(stat,'b',value)
     if (key !== 'matched' && value) stat.className = 'alert'
   }
+  const {matched, changed, missing, added} = report.counts
+  $('no-id-match').hidden = !(matched === 0 && changed === 0 && missing > 0 && added > 0)
   $('reason').replaceChildren(new Option('All changes',''))
   for (const reason of new Set(report.differences.map(item => item.reason))) {
     $('reason').add(new Option(reason,reason))

@@ -4,7 +4,7 @@ let report, page = 0
 
 function invalidate() {
   report = null
-  $('report').hidden = $('error').hidden = true
+  $('report').hidden = $('error').hidden = $('no-id-match').hidden = true
   $('rows').replaceChildren()
   $('compare').disabled = panels.some(p => !p.ready)
 }
@@ -131,6 +131,8 @@ function compare() {
     append(stat,'b',value)
     if (key !== 'matched' && value) stat.className = 'alert'
   }
+  const {matched, changed, missing, added} = report.counts
+  $('no-id-match').hidden = !(matched === 0 && changed === 0 && missing > 0 && added > 0)
   $('reason').replaceChildren(new Option('All changes',''))
   for (const reason of new Set(report.differences.map(item => item.reason))) {
     $('reason').add(new Option(reason,reason))
